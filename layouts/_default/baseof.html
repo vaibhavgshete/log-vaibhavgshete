@@ -10,16 +10,34 @@
   <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
   <meta property="og:url" content="{{ .Permalink }}">
   <link rel="stylesheet" href="{{ "css/style.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/code.css" | relURL }}">
+  <script>
+    // Use the visitor's saved theme, or else their device's setting (runs early, so the page never flashes)
+    (function () {
+      var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
   {{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
 </head>
 <body>
   <div class="topbar">
     <header class="site-header">
       <a class="brand" href="{{ "/" | relURL }}">{{ site.Title }}</a>
-      <a class="home-link" href="{{ site.Params.portfolio }}">About me</a>
+      <span class="header-links">
+        <a class="home-link" href="{{ site.Params.portfolio }}">About me</a>
+        <button class="theme-btn" aria-label="Switch between light and dark" title="Light / dark">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg>
+        </button>
+      </span>
     </header>
   </div>
   <script>
+    document.querySelector(".theme-btn").addEventListener("click", function () {
+      var r = document.documentElement, t = r.dataset.theme === "dark" ? "light" : "dark";
+      r.dataset.theme = t;
+      try { localStorage.setItem("theme", t); } catch (e) {}
+    });
     // Shrink the top bar into a slim strip once the page is scrolled
     (function () {
       var bar = document.querySelector(".topbar");

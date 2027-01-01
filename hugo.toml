@@ -9,7 +9,7 @@ disableKinds = ["taxonomy", "term"]   # no tags or categories pages
   portfolio = "https://vaibhavgshete.com"
 
 [markup.highlight]
-  style = "github"
+  noClasses = false   # colours come from static/css/code.css, so they can follow the theme
 
 # Index ("In this log") is built from the post's ## headings only
 [markup.tableOfContents]
