@@ -18,7 +18,7 @@
       <span class="log-number">Log {{ .Params.log }}{{ if .Params.locked }} · PIN{{ end }}</span>
       <span class="post-title">{{ .Title }}</span>
       {{ with .Description }}<span class="post-desc">{{ . }}</span>{{ end }}
-      <span class="date">{{ .Date.Format "2 January 2006" }}</span>
+      <span class="date">{{ .Params.learned | default (.Date.Format "2 January 2006") }}</span>
     </a>
   </li>
   {{ else }}

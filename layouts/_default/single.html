@@ -32,13 +32,24 @@
       <span class="log-number">Log {{ .Params.log }}</span>
       {{ if .Draft }}<span class="draft">Draft</span>{{ end }}
       <h1>{{ .Title }}</h1>
-      <p class="date">{{ .Date.Format "2 January 2006" }} · {{ .ReadingTime }} min read</p>
+      <p class="date">{{ .Params.learned | default (.Date.Format "2 January 2006") }} · {{ .ReadingTime }} min read</p>
+
+      {{ with .Description }}<p class="post-lead">{{ . }}</p>{{ end }}
 
       {{ with .Params.key_points }}
       <section class="summary">
         <h2 class="box-title">Summary</h2>
         <ul>{{ range . }}<li>{{ . | markdownify }}</li>{{ end }}</ul>
       </section>
+      {{ end }}
+
+      {{/* Index: what this log covers, before the text starts */}}
+      {{ $toc := .TableOfContents }}
+      {{ if ge (len (findRE `<a href` $toc)) 2 }}
+      <nav class="inline-toc" aria-label="In this log">
+        <h2 class="box-title">In this log</h2>
+        {{ replace $toc `id="TableOfContents"` `class="toc-list"` | safeHTML }}
+      </nav>
       {{ end }}
 
       {{ .Content }}

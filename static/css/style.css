@@ -410,3 +410,13 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--text); le
 .post { overflow-wrap: anywhere; }
 .post pre, .post table { overflow-wrap: normal; }
 .post pre { max-width: 100%; }
+
+/* Index at the top of each log */
+.post-lead { font-size: 1.1rem; color: var(--muted); margin: 0.8rem 0 1.6rem; }
+.inline-toc { margin: 1.6rem 0 2rem; padding: 1.1rem 1.4rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.inline-toc .box-title { margin: 0 0 0.5rem !important; }
+.inline-toc ul { margin: 0; padding: 0; list-style: none; counter-reset: part; }
+.inline-toc li { counter-increment: part; display: flex; gap: 0.7rem; padding: 0.2rem 0; }
+.inline-toc li::before { content: counter(part) "."; min-width: 1.5rem; color: var(--muted); }
+.inline-toc a { text-decoration: none; }
+.inline-toc a:hover { text-decoration: underline; }

@@ -1,7 +1,8 @@
 ---
 title: "Docker basics refresher"
 log: 2
-date: 2027-01-01
+date: 2026-05-23
+learned: "23 May 2026"
 description: "Image, container, volume."
 group: "Docker"
 locked: true

@@ -1,7 +1,8 @@
 ---
 title: "Finalizers"
 log: 19
-date: 2027-01-01
+date: 2026-06-13
+learned: "13 June 2026"
 description: "Why an object sometimes refuses to be deleted."
 group: "Kubernetes"
 locked: true
