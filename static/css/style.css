@@ -362,3 +362,45 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--text); le
 .theme-btn svg { width: 1.15rem; }
 .site-header { align-items: center; }
 [data-theme="dark"] .draft { border-color: #6d5c2b; color: #dcc27a; }
+
+/* Topic page: sub-headings between groups of logs */
+.group-title { font-size: 1.5rem; margin: 2.6rem 0 1rem; }
+.post-list:not(:has(li)) { display: none; }
+
+/* Diagrams */
+.post .diagram pre { text-align: center; line-height: 1.3; }
+.post .diagram svg { max-width: 100%; height: auto; }
+
+/* PIN page for logs that aren't public yet */
+.gate { max-width: 34rem; margin: 3rem auto; padding: 2rem; border: 1px solid var(--border); border-radius: 14px; background: var(--glass-strong); }
+.gate h1 { font-size: 1.9rem; line-height: 1.2; margin: 0.5rem 0; }
+.gate .crumb { display: block; margin-bottom: 1rem; }
+.gate label { display: block; margin: 1.6rem 0 0.6rem; }
+.gate-row { display: flex; gap: 0.6rem; }
+.gate input { flex: 1; min-width: 0; font: inherit; font-size: 1.2rem; letter-spacing: 0.2em; padding: 0.6rem 0.8rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.gate button { font: inherit; padding: 0.6rem 1.2rem; color: var(--text); background: var(--hover); border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
+.gate button:disabled { opacity: 0.6; }
+.gate-msg { min-height: 1.5em; color: var(--muted); }
+
+/* Phones: use the full width for reading; the two side tabs become buttons at the bottom */
+@media (max-width: 699px) {
+  :root { --edge: 1.1rem; }
+  .brand, .home-link { white-space: nowrap; }
+  .page-grid { display: block; padding: 0 0.5rem 5rem; }
+  .post { padding: 1.3rem 1rem; }
+  .post-layout { padding-top: 1rem; }
+  .gate { padding: 1.4rem; margin: 1.2rem auto; }
+  .post pre { padding: 0.8rem; font-size: 0.78rem; }
+  .post .diagram pre { padding: 0.5rem; }
+  .page-grid:not(.left-open):not(.right-open) .log-nav,
+  .page-grid:not(.left-open):not(.right-open) .toc { position: fixed; top: auto; bottom: 0.9rem; z-index: 9; margin: 0; }
+  .page-grid:not(.left-open):not(.right-open) .log-nav { left: 0.9rem; }
+  .page-grid:not(.left-open):not(.right-open) .toc { right: 0.9rem; }
+  .side-tab { flex-direction: row; padding: 0.85rem 1rem; }
+  .side-tab span, .log-nav .side-tab span { writing-mode: horizontal-tb; transform: none; }
+  .left-open .log-nav, .right-open .toc { position: static; max-height: none; margin-top: 1rem; font-size: 1rem; }
+}
+@media (max-width: 699px) {
+  .log-nav, .toc { background: #f4f5f7; }
+  [data-theme="dark"] .log-nav, [data-theme="dark"] .toc { background: #2c2e32; }
+}

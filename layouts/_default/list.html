@@ -5,11 +5,17 @@
   {{ with .Description }}<p>{{ . }}</p>{{ end }}
 </section>
 
+{{/* Logs in order. A new sub-heading starts whenever "group" in the front matter changes */}}
+{{ $group := "" }}
 <ul class="post-list">
   {{ range sort .RegularPages "Params.log" "asc" }}
+  {{ with .Params.group }}{{ if ne . $group }}
+  {{ $group = . }}
+  </ul><h2 class="group-title">{{ . }}</h2><ul class="post-list">
+  {{ end }}{{ end }}
   <li>
     <a href="{{ .RelPermalink }}">
-      <span class="log-number">Log {{ .Params.log }}</span>
+      <span class="log-number">Log {{ .Params.log }}{{ if .Params.locked }} · PIN{{ end }}</span>
       <span class="post-title">{{ .Title }}</span>
       {{ with .Description }}<span class="post-desc">{{ . }}</span>{{ end }}
       <span class="date">{{ .Date.Format "2 January 2006" }}</span>

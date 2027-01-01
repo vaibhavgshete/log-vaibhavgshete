@@ -1,0 +1,10 @@
+---
+title: "Remotes: fetch, pull and push"
+log: 15
+date: 2027-01-01
+description: "What origin/main is, and how a push is accepted or refused."
+group: "Git"
+locked: true
+salt: "KdGu98/bpuQxr3ABNixxjg=="
+rounds: 1000000
+---

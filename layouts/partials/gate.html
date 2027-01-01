@@ -1,0 +1,64 @@
+{{/* A log I haven't opened to the public yet. Its text is encrypted; the PIN unlocks it in the browser. */}}
+<section class="gate glass-panel">
+  <a class="crumb" href="{{ .CurrentSection.RelPermalink }}">← {{ .CurrentSection.Title }}</a>
+  <span class="log-number">Log {{ .Params.log }}</span>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  <form>
+    <label for="pin">This log isn't public yet. Enter the PIN to read it.</label>
+    <span class="gate-row">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+      <button type="submit">Open</button>
+    </span>
+    <p class="gate-msg" role="status"></p>
+  </form>
+</section>
+<script type="text/plain" id="locked">{{ with .Resources.Get "data.txt" }}{{ .Content | safeJS }}{{ end }}</script>
+<script>
+  (function () {
+    var salt = {{ .Params.salt }}, rounds = {{ .Params.rounds }}, store = "log-key-" + salt;
+    var form = document.querySelector(".gate form"), msg = form.querySelector(".gate-msg"), pin = form.querySelector("input");
+    function bytes(b64) { return Uint8Array.from(atob(b64.trim().replace(/-/g, "+").replace(/_/g, "/")), function (ch) { return ch.charCodeAt(0); }); }
+    function text64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+
+    async function keyFromPin(value) {
+      var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(value), "PBKDF2", false, ["deriveBits"]);
+      return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(salt), iterations: rounds }, base, 256);
+    }
+    async function open(raw) {
+      var data = bytes(document.getElementById("locked").textContent);
+      var key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+      var zipped = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, key, data.slice(12));
+      return new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    }
+    async function show(html) {
+      var main = document.querySelector("main");
+      main.innerHTML = html;
+      // scripts added this way don't run by themselves, so run them one after another
+      for (var old of Array.from(main.querySelectorAll("script"))) {
+        var s = document.createElement("script");
+        if (old.src) { var done = new Promise(function (ok) { s.onload = s.onerror = ok; }); s.src = old.src; old.replaceWith(s); await done; }
+        else { s.textContent = old.textContent; old.replaceWith(s); }
+      }
+      if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+    }
+
+    // This device already knows the key: open straight away
+    (async function () {
+      var saved; try { saved = localStorage.getItem(store); } catch (e) {}
+      if (!saved) return;
+      var html; try { html = await open(bytes(saved)); } catch (e) { try { localStorage.removeItem(store); } catch (x) {} return; }
+      show(html);
+    })();
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "Opening…";
+      var raw, html;
+      try { raw = await keyFromPin(pin.value.trim()); html = await open(raw); }
+      catch (err) { msg.textContent = "Wrong PIN. Try again."; pin.value = ""; pin.focus(); btn.disabled = false; return; }
+      try { localStorage.setItem(store, text64(raw)); } catch (x) {}
+      show(html);
+    });
+  })();
+</script>

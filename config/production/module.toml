@@ -1,0 +1,8 @@
+# The live site also gets the PIN-locked logs. Locally, the real drafts in content/ are used instead.
+# If a log is in both places, content/ (the public version) wins.
+[[mounts]]
+  source = "content"
+  target = "content"
+[[mounts]]
+  source = "locked"
+  target = "content"

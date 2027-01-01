@@ -1,4 +1,5 @@
 {{ define "main" }}
+{{ if .Params.locked }}{{ partial "gate.html" . }}{{ else }}
 {{ $posts := sort .CurrentSection.RegularPages "Params.log" "asc" }}
 {{ $current := . }}
 
@@ -117,10 +118,34 @@
       });
     }
 
+    // On a phone an open panel hides the article, so close it before jumping to a section
+    right.addEventListener("click", function (e) {
+      if (phone.matches && e.target.closest("#TableOfContents a")) keep("right", false);
+    });
+
     // Esc closes everything
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { state = { left: false, right: false, peek: false }; render(); }
     });
   })();
 </script>
+
+{{/* Diagrams: the drawing library is loaded only on pages that have one */}}
+{{ if .Store.Get "hasDiagram" }}
+<script src="{{ "js/mermaid.min.js" | relURL }}"></script>
+<script>
+  (function () {
+    var items = document.querySelectorAll("pre.mermaid");
+    items.forEach(function (el) { el.dataset.source = el.textContent; });
+    function draw() {
+      mermaid.initialize({ startOnLoad: false, theme: document.documentElement.dataset.theme === "dark" ? "dark" : "neutral" });
+      items.forEach(function (el) { el.removeAttribute("data-processed"); el.textContent = el.dataset.source; });
+      mermaid.run({ nodes: items });
+    }
+    draw();
+    document.querySelector(".theme-btn").addEventListener("click", draw);
+  })();
+</script>
+{{ end }}
+{{ end }}
 {{ end }}
