@@ -1,0 +1,7 @@
+public/
+resources/
+.hugo_build.lock
+
+# Logs stay on my laptop until approved, because this repo is public.
+# To publish one: set draft: false, then  git add -f content/<project>/log-N-<name>
+content/*/log-*/

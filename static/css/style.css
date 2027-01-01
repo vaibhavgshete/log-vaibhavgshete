@@ -1,0 +1,341 @@
+/* Calm, flat, professional. Fully fluid: text size, spacing and columns all scale with the screen width. */
+
+@font-face { font-family: "Open Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/open-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/open-sans-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/open-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/open-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/source-serif-4-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/source-serif-4-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  /* Neutral grey palette */
+  --bg: #e9ebee;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --body: #3a3f46;
+  --muted: #6b717a;
+  --border: rgba(31, 35, 40, 0.10);
+  --accent: #44576d;
+
+  /* Frosted glass */
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 1px 2px rgba(31, 35, 40, 0.04), 0 10px 30px rgba(31, 35, 40, 0.06);
+  --blur: blur(18px) saturate(120%);
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Open Sans", system-ui, "Segoe UI", sans-serif;
+  --mono: ui-monospace, Consolas, "Liberation Mono", monospace;
+
+  /* Fluid scale: everything below is measured in rem/em, so it all grows with the screen */
+  --gap: clamp(24px, 3vw, 56px);         /* space between columns */
+  --side: clamp(240px, 18vw, 340px);     /* width of an opened side panel */
+  --measure: 56em;                       /* widest the article gets */
+}
+
+/* Base text size: 16px on small screens, ~18px on a 1920px laptop, never above 19px */
+html { font-size: clamp(16px, 0.25vw + 13.5px, 19px); }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;   /* no sideways scrollbar on log pages */
+  /* Soft grey light and shade behind the glass, so the frosted panels have something to blur */
+  background:
+    radial-gradient(ellipse at 15% 0%, #f7f8fa 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 30%, #d9dde3 0%, transparent 50%),
+    radial-gradient(ellipse at 40% 100%, #f2f3f5 0%, transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--body);
+  font: 1rem/1.75 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--text); letter-spacing: -0.01em; }
+
+/* ---------- Page frame ----------
+   --frame = the article's width. It is as wide as a comfortable reading line allows, but always
+   leaves room at both screen edges for the two slim side tabs. Header, home page and footer
+   use the same width, so everything lines up at every screen size. */
+:root {
+  --rail: 2.6rem;                                  /* width of a collapsed side tab */
+  --edge: calc(0.75rem + var(--rail) + 1rem);      /* screen edge -> where the article starts */
+}
+
+/* Header, page and footer use the full screen width, lining up with the article's edges */
+.site-header, main, .site-footer {
+  width: 100%;
+  padding-left: var(--edge);
+  padding-right: var(--edge);
+}
+
+/* Top bar: stays pinned at the top; full size at first, a slim glass strip once you scroll */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.topbar.compact {
+  background: var(--glass-strong);
+  box-shadow: 0 4px 20px rgba(31, 35, 40, 0.06);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 1.6rem;
+  padding-bottom: 1.6rem;
+  transition: padding 0.2s;
+}
+.topbar.compact .site-header { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.brand { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; color: var(--text); text-decoration: none; transition: font-size 0.2s; }
+.topbar.compact .brand { font-size: 1.1rem; }
+.home-link { font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+.home-link:hover { color: var(--accent); }
+
+.site-footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  padding-bottom: 2.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Small shared bits ---------- */
+.log-number {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.date { display: block; font-size: 0.85rem; color: var(--muted); }
+.draft {
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid #e0c98a;
+  border-radius: 4px;
+  color: #8a6a12;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.box-title {
+  font-family: var(--sans) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+  margin: 0 0 0.7rem !important;
+}
+
+/* ---------- Home page ---------- */
+.intro { max-width: var(--measure); padding: clamp(2.5rem, 6vw, 5rem) 0 2.5rem; }
+.intro h1 { font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.12; margin: 0 0 1rem; }
+.intro p { font-size: 1.15rem; color: var(--muted); margin: 0; }
+
+/* Logs fill the width as a grid: as many columns as fit */
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--gap);
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+}
+.post-list a {
+  display: block;
+  height: 100%;
+  padding: 1.4rem 1.6rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  transition: background 0.15s;
+}
+.post-list a:hover { background: var(--glass-strong); }
+.post-list .post-title { display: block; font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; color: var(--text); margin: 0.35rem 0 0.4rem; }
+.post-list a:hover .post-title { color: var(--accent); }
+.post-list .post-desc { display: block; color: var(--muted); font-size: 0.95rem; }
+.post-list .date { margin-top: 0.6rem; }
+.empty { color: var(--muted); }
+
+/* Link back up: log -> project -> all projects */
+.crumb { display: block; width: fit-content; margin-bottom: 0.9rem; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+.crumb:hover { color: var(--accent); }
+
+/* ---------- Post page: the article takes the full frame; both side panels slide out over it ---------- */
+.post-layout { padding-top: clamp(2rem, 4vw, 4rem); }
+
+/* The article sits on a frosted glass sheet */
+.post {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 3rem);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.post h1 { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.12; margin: 0.6rem 0; }
+.post > .date { margin-bottom: 2rem; }
+.post h2 { font-size: 1.65rem; line-height: 1.3; margin: 3rem 0 0.8rem; scroll-margin-top: 5rem; }
+.post h3 { font-size: 1.25rem; margin: 2rem 0 0.6rem; }
+.post p, .post ul, .post ol { margin: 0 0 1.2rem; }
+.post li { margin-bottom: 0.35rem; }
+.post strong { color: var(--text); font-weight: 600; }
+
+.post img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.8rem 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.post blockquote { margin: 1.5rem 0; padding: 0.1rem 1.2rem; border-left: 2px solid var(--border); color: var(--muted); }
+.post code { font-family: var(--mono); font-size: 0.86em; background: rgba(31, 35, 40, 0.06); padding: 0.1em 0.3em; border-radius: 4px; }
+.post pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.6; }
+.post pre code { background: none; padding: 0; }
+.post table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.5rem 0 1.5rem; display: block; overflow-x: auto; }
+.post th, .post td { padding: 0.6rem 0.9rem 0.6rem 0; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.post th { font-weight: 600; color: var(--text); }
+
+.summary {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  padding: 1.2rem 1.5rem;
+  margin: 0 0 2.2rem;
+}
+.summary ul { margin: 0; padding-left: 1.2rem; }
+.summary li { margin-bottom: 0.35rem; }
+
+.prev-next { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
+.prev-next a { text-decoration: none; }
+
+/* ---------- Post page: three columns [all logs] [article] [in this log] ----------
+   Each side column is a slim tab when closed and a full panel when open. Opening a panel widens
+   its column and the article column narrows to make room, so nothing ever covers the article.
+   Only one panel is open at a time. */
+.page-grid {
+  --left: var(--rail);
+  --right: var(--rail);
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);   /* the article fills everything between the tabs */
+  gap: 1rem;                                /* small, fixed space between the tabs and the article */
+  align-items: start;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);            /* full screen width: tabs sit on the screen edges */
+  padding: 0 0.75rem;
+  transition: grid-template-columns 0.25s ease;
+}
+.page-grid.left-open  { --left: var(--side); }
+.page-grid.right-open { --right: var(--side); }
+.page-grid .post-layout { width: 100%; min-width: 0; }
+
+.glass-panel {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+
+/* Both side columns: stay in place while scrolling, just below the top bar */
+.log-nav, .toc {
+  position: sticky;
+  top: 5.5rem;
+  margin-top: clamp(2rem, 4vw, 4rem);
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 35, 40, 0.2) transparent;
+}
+
+/* Closed: a slim vertical button with an icon */
+.side-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.9rem 0 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font: 600 0.72rem/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.side-tab span { writing-mode: vertical-rl; }
+.log-nav .side-tab span { transform: rotate(180deg); }   /* reads bottom-to-top on the left */
+.side-tab:hover { color: var(--accent); background: rgba(255, 255, 255, 0.6); }
+.side-tab:focus-visible, .panel-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+/* Open: the full panel */
+.panel { display: none; padding: 1.2rem 1.3rem 1.3rem; }
+.left-open .log-nav .side-tab, .right-open .toc .side-tab { display: none; }
+.left-open .log-nav .panel, .right-open .toc .panel { display: block; }
+
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+.panel-head .box-title { margin: 0 !important; }
+.panel-btn {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.25rem 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.panel-btn:hover { color: var(--accent); background: rgba(31, 35, 40, 0.06); }
+.panel-btn.pin { font-size: 0.85rem; }
+.right-pinned .toc .pin { display: none; }      /* already kept open: only the × is needed */
+
+.log-nav ul, .toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
+.log-nav li a, .toc li a { display: block; padding: 0.35rem 0 0.35rem 0.9rem; color: var(--muted); text-decoration: none; }
+.log-nav li a:hover, .toc li a:hover { color: var(--accent); }
+.log-nav .log-number { display: block; font-size: 0.65rem; }
+.log-nav li.current a { color: var(--text); border-left: 2px solid var(--accent); margin-left: -1px; padding-left: calc(0.9rem - 1px); }
+.toc .back { margin: 1.2rem 0 0; }
+.toc .back a { color: var(--muted); text-decoration: none; }
+
+/* Phones: an open panel takes the whole width; the article sits below it */
+@media (max-width: 699px) {
+  .page-grid.left-open, .page-grid.right-open { grid-template-columns: 1fr; }
+  .page-grid.left-open .post-layout, .page-grid.left-open .toc,
+  .page-grid.right-open .post-layout, .page-grid.right-open .log-nav { display: none; }
+}

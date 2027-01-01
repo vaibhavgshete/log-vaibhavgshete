@@ -1,0 +1,20 @@
+{{ define "main" }}
+<section class="intro">
+  <h1>{{ .Title }}</h1>
+  <p>{{ .Description }}</p>
+</section>
+
+{{/* One card per topic. A topic is a folder in content/ with an _index.md (title, description, weight = order) */}}
+<ul class="post-list">
+  {{ range site.Home.Sections.ByWeight }}
+  {{ $count := len .RegularPages }}
+  <li>
+    <a href="{{ .RelPermalink }}">
+      <span class="log-number">{{ if $count }}{{ $count }} {{ if eq $count 1 }}log{{ else }}logs{{ end }}{{ else }}Coming soon{{ end }}</span>
+      <span class="post-title">{{ .Title }}</span>
+      {{ with .Description }}<span class="post-desc">{{ . }}</span>{{ end }}
+    </a>
+  </li>
+  {{ end }}
+</ul>
+{{ end }}

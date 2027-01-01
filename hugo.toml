@@ -1,0 +1,17 @@
+baseURL = "https://log.vaibhavgshete.com/"
+languageCode = "en-us"
+title = "Vaibhav's Log"
+disableKinds = ["taxonomy", "term"]   # no tags or categories pages
+
+[params]
+  author = "Vaibhav Shete"
+  description = "Working notes from a DevOps engineer: what I'm building, what I learn, and the mistakes on the way."
+  portfolio = "https://vaibhavgshete.com"
+
+[markup.highlight]
+  style = "github"
+
+# Index ("In this log") is built from the post's ## headings only
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 2

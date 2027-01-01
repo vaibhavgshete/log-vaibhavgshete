@@ -1,0 +1,126 @@
+{{ define "main" }}
+{{ $posts := sort .CurrentSection.RegularPages "Params.log" "asc" }}
+{{ $current := . }}
+
+<div class="page-grid">
+  <!-- Left column: "All logs" (click to open, × to close) -->
+  <aside class="log-nav glass-panel">
+    <button class="side-tab" aria-expanded="false" title="Show all logs">
+      <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+      <span>All logs</span>
+    </button>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="box-title">All logs</h2>
+        <button class="panel-btn close" aria-label="Close" title="Close">×</button>
+      </div>
+      <ul>
+        {{ range $posts }}
+        <li{{ if eq .RelPermalink $current.RelPermalink }} class="current"{{ end }}>
+          <a href="{{ .RelPermalink }}"><span class="log-number">Log {{ .Params.log }}</span>{{ .Title }}</a>
+        </li>
+        {{ end }}
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Middle column: the article -->
+  <div class="post-layout">
+    <article class="post">
+      <a class="crumb" href="{{ .CurrentSection.RelPermalink }}">← {{ .CurrentSection.Title }}</a>
+      <span class="log-number">Log {{ .Params.log }}</span>
+      {{ if .Draft }}<span class="draft">Draft</span>{{ end }}
+      <h1>{{ .Title }}</h1>
+      <p class="date">{{ .Date.Format "2 January 2006" }} · {{ .ReadingTime }} min read</p>
+
+      {{ with .Params.key_points }}
+      <section class="summary">
+        <h2 class="box-title">Summary</h2>
+        <ul>{{ range . }}<li>{{ . | markdownify }}</li>{{ end }}</ul>
+      </section>
+      {{ end }}
+
+      {{ .Content }}
+
+      <nav class="prev-next">
+        {{ with $posts.Prev . }}<a href="{{ .RelPermalink }}">← Log {{ .Params.log }}: {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+        {{ with $posts.Next . }}<a href="{{ .RelPermalink }}">Log {{ .Params.log }}: {{ .Title }} →</a>{{ end }}
+      </nav>
+    </article>
+  </div>
+
+  <!-- Right column: "In this log" (hover to peek, click or 📌 to keep open, × to close) -->
+  <aside class="toc glass-panel">
+    {{ if .TableOfContents }}
+    <button class="side-tab" aria-expanded="false" title="Show the sections of this log">
+      <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M5 8h9M5 12h9"/></svg>
+      <span>In this log</span>
+    </button>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="box-title">In this log</h2>
+        <span>
+          <button class="panel-btn pin" aria-label="Keep open" title="Keep open">📌</button>
+          <button class="panel-btn close" aria-label="Close" title="Close">×</button>
+        </span>
+      </div>
+      {{ .TableOfContents }}
+      <p class="back"><a href="{{ .CurrentSection.RelPermalink }}">← All logs</a></p>
+    </div>
+    {{ end }}
+  </aside>
+</div>
+
+<script>
+  (function () {
+    var grid = document.querySelector(".page-grid");
+    var left = grid.querySelector(".log-nav");
+    var right = grid.querySelector(".toc");
+    var phone = window.matchMedia("(max-width: 699px)");
+
+    // left / right = kept open by a click; peek = right panel shown only while hovered
+    var state = { left: false, right: false, peek: false };
+
+    function render() {
+      var rightShown = state.right || state.peek;
+      grid.classList.toggle("left-open", state.left);
+      grid.classList.toggle("right-open", rightShown);
+      grid.classList.toggle("right-pinned", state.right);
+      left.querySelector(".side-tab").setAttribute("aria-expanded", state.left);
+      var tab = right.querySelector(".side-tab");
+      if (tab) tab.setAttribute("aria-expanded", rightShown);
+    }
+
+    function keep(side, open) {
+      state[side] = open;
+      if (side === "right" && !open) state.peek = false;
+      // On a phone there is only room for one panel at a time
+      if (open && phone.matches) state[side === "left" ? "right" : "left"] = false;
+      render();
+    }
+
+    // Left: click the tab to open; × to close
+    left.querySelector(".side-tab").addEventListener("click", function () { keep("left", true); });
+    left.querySelector(".close").addEventListener("click", function () { keep("left", false); });
+
+    // Right: hover to peek; click the tab or 📌 to keep it open; × to close
+    var rightTab = right.querySelector(".side-tab");
+    if (rightTab) {
+      rightTab.addEventListener("click", function () { keep("right", true); });
+      right.querySelector(".pin").addEventListener("click", function () { keep("right", true); });
+      right.querySelector(".close").addEventListener("click", function () { keep("right", false); });
+      right.addEventListener("mouseenter", function () {
+        if (!phone.matches && !state.right) { state.peek = true; render(); }
+      });
+      right.addEventListener("mouseleave", function () {
+        if (state.peek) { state.peek = false; render(); }
+      });
+    }
+
+    // Esc closes everything
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { state = { left: false, right: false, peek: false }; render(); }
+    });
+  })();
+</script>
+{{ end }}

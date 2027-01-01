@@ -1,0 +1,22 @@
+{{ define "main" }}
+<section class="intro">
+  <a class="crumb" href="{{ "/" | relURL }}">← All projects</a>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p>{{ . }}</p>{{ end }}
+</section>
+
+<ul class="post-list">
+  {{ range sort .RegularPages "Params.log" "asc" }}
+  <li>
+    <a href="{{ .RelPermalink }}">
+      <span class="log-number">Log {{ .Params.log }}</span>
+      <span class="post-title">{{ .Title }}</span>
+      {{ with .Description }}<span class="post-desc">{{ . }}</span>{{ end }}
+      <span class="date">{{ .Date.Format "2 January 2006" }}</span>
+    </a>
+  </li>
+  {{ else }}
+  <li class="empty">The first log is coming soon.</li>
+  {{ end }}
+</ul>
+{{ end }}
