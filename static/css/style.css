@@ -404,3 +404,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--text); le
   .log-nav, .toc { background: #f4f5f7; }
   [data-theme="dark"] .log-nav, [data-theme="dark"] .toc { background: #2c2e32; }
 }
+
+/* Long names (code, links) break onto the next line instead of stretching the page.
+   Code blocks and tables keep their lines and scroll sideways on their own. */
+.post { overflow-wrap: anywhere; }
+.post pre, .post table { overflow-wrap: normal; }
+.post pre { max-width: 100%; }
